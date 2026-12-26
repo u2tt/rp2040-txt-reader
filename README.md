@@ -7,8 +7,12 @@
 <p><a href="docs/BUILD_GUIDE.zh-CN.md">查看制作指南</a> · <a href="https://github.com/u2tt/rp2040-txt-reader/releases/tag/v1.0">查看 v1.0 实机演示</a></p>
 
 <p>
-  <a href="https://circuitpython.org/"><img src="https://img.shields.io/badge/CircuitPython-9.x-4d2d8f" alt="CircuitPython 9.x"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
+  <a href="https://github.com/u2tt/rp2040-txt-reader/releases/latest"><img src="https://img.shields.io/github/v/release/u2tt/rp2040-txt-reader?display_name=tag&amp;style=flat-square" alt="最新 Release"></a>
+  <a href="https://github.com/u2tt/rp2040-txt-reader/stargazers"><img src="https://img.shields.io/github/stars/u2tt/rp2040-txt-reader?style=flat-square" alt="GitHub Stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
+  <a href="https://circuitpython.org/"><img src="https://img.shields.io/badge/CircuitPython-9.x-4d2d8f?style=flat-square" alt="CircuitPython 9.x"></a>
+  <a href="hardware/PINOUT.md"><img src="https://img.shields.io/badge/Board-YD--RP2040-00979D?style=flat-square" alt="YD-RP2040"></a>
+  <a href="docs/BUILD_GUIDE.zh-CN.md"><img src="https://img.shields.io/badge/Display-ST7735%20128x160-4B5563?style=flat-square" alt="ST7735 128×160"></a>
 </p>
 
 <p>CircuitPython 9.x 是当前代码目标版本；项目采用 MIT License。</p>
