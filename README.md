@@ -1,151 +1,107 @@
-# RP2040 开发板实践
+<div align="center">
 
-> 拿 **YD-RP2040**（16MB）开发板接一块 **1.8 寸 ST7735 TFT** 屏做的硬件实践，跑 **CircuitPython 9.x**。第一次碰这类开发板，从选型、接线到焊接装配都是自己摸的。
+<h1>RP2040 Mini TXT Reader</h1>
 
-[![CircuitPython](https://img.shields.io/badge/CircuitPython-9.x-4d2d8f)](https://circuitpython.org/)
-[![成本](https://img.shields.io/badge/成本-低于%2030%20元-brightgreen)](https://github.com/u2tt/rp2040-txt-reader)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+<p>将 UTF-8 文本复制到 CIRCUITPY 盘，在 1.8 英寸 TFT 上离线翻阅。</p>
 
-## 它是什么
+<p><a href="docs/BUILD_GUIDE.zh-CN.md">查看制作指南</a> · <a href="https://github.com/u2tt/rp2040-txt-reader/releases/tag/v1.0">查看 v1.0 实机演示</a></p>
 
-一块板子 + 一块屏幕，叠成火柴盒大小的「三明治」。整机物料成本 **低于 ¥30**，全部使用市面通用模块。
-
-用法只有三步：
-
-1. **放文件**：插上 Type-C，电脑弹出一个 U 盘（`CIRCUITPY`），把 UTF-8 编码的 `book.txt` 拖进去。
-2. **开机**：拨动电源开关，屏幕亮起并显示正文。
-3. **翻页**：两个物理按键翻上页 / 下页。
-
-换文件就是再拖一次。**无需编译器、无需 Wi-Fi、无需重新烧录**。
-
-## ✨ 特性
-
-- **插上线就是 U 盘** — CircuitPython 把板载 16MB 闪存映射为 USB 磁盘，`book.txt` 直接拖入即可。
-- **超低成本** — 全套物料 ¥30 以内：主控约 ¥10、屏幕约 ¥8、电池+充放电板约 ¥8、其余小件约 ¥3。
-- **「三明治」结构** — 屏幕 → 缓冲层 → 电池 → 主控板层叠。
-- **完整中文渲染** — 像素 `.bdf` 字体 + `adafruit_bitmap_font`，彩屏当高分辨率黑白屏用。
-- **电池供电** — 3.7V 锂聚合物电池 + TP4056 充放电保护板，可选拨动开关硬断电。
-- **双按键翻页** — 板载上拉电阻，无需额外元件。
-
-## 📷 实机演示
-
-整套设备：YD-RP2040 主控 + TP4056 充放电板 + 503035 锂电池 + 1.8" ST7735 屏，运行 `examples/pi_2000.py` 滚动输出圆周率：
-
-<p align="center">
-  <img src="assets/01-pi-demo-wiring.jpg" width="420" alt="π 演示与全套硬件接线"/>
+<p>
+  <a href="https://circuitpython.org/"><img src="https://img.shields.io/badge/CircuitPython-9.x-4d2d8f" alt="CircuitPython 9.x"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
 </p>
 
-CircuitPython 9.x 开机即跑，保存代码自动重载（REPL 启动信息）：
+<p>CircuitPython 9.x 是当前代码目标版本；项目采用 MIT License。</p>
 
-<p align="center">
-  <img src="assets/02-repl-startup.jpg" width="320" alt="CircuitPython REPL 启动信息"/>
-</p>
+</div>
 
-`examples/image_viewer.py` 成品显示 BMP 图片效果：
+## 项目简介
 
-<p align="center">
-  <img src="assets/03-image-viewer.jpg" width="420" alt="成品图片显示效果"/>
-</p>
+这是一个基于 **YD-RP2040（16MB）**、**1.8 英寸 ST7735 TFT（128×160）** 和 **CircuitPython 9.x** 的中文文本阅读器硬件实践。设备启动后读取 CIRCUITPY 盘根目录中的 UTF-8 `book.txt`，通过屏幕显示，并用两个实体按键翻页。
 
-运行视频：
+主控刷入 CircuitPython 后可作为 USB 磁盘使用；传入文本或更新程序不需要 Wi-Fi，也不需要每次重新编译固件。硬件选型、制作步骤和完整接线见[中文制作指南](docs/BUILD_GUIDE.zh-CN.md)与[引脚接线表](hardware/PINOUT.md)。
 
-https://github.com/user-attachments/assets/76697f93-1d83-48e3-a512-80a10abe46a3
+## 实机照片与演示
 
-## 🚀 快速开始
+<p align="center"><img src="assets/01-pi-demo-wiring.jpg" width="480" alt="YD-RP2040、ST7735 屏幕、电池与 TP4056 的实机接线和圆周率演示"></p>
 
-**前提：主控板烧录好 CircuitPython 9.x 固件、依赖库齐备。** 完整步骤见 [docs/BUILD_GUIDE.zh-CN.md](docs/BUILD_GUIDE.zh-CN.md)。
+*实机接线与运行效果；`examples/pi_2000.py` 用屏幕滚动输出圆周率。*
 
-1. **烧录固件**：按住 BOOT 插 Type-C → 出现 `RPI-RP2` 盘 → 拖入 `.uf2` → 自动重启为 `CIRCUITPY` 盘。
-2. **装依赖库**（macOS 示例）：
-   ```sh
-   cp adafruit_st7735r.mpy /Volumes/CIRCUITPY/lib/
-   cp -r adafruit_display_text /Volumes/CIRCUITPY/lib/
-   ```
-3. **放字体与文本**：`font.bdf`（中文字体）与 `book.txt`（UTF-8）拖入盘根目录。
-4. **写入主程序**：把本仓库根目录的 `code.py` 复制到盘根目录，保存瞬间自动运行。
+<p align="center"><img src="assets/02-repl-startup.jpg" width="380" alt="CircuitPython REPL 启动信息"></p>
 
-## 🧰 硬件清单
+*CircuitPython 启动信息与 REPL 状态。*
 
-| 部件 | 型号 / 规格 | 成本 | 说明 |
-|------|-------------|------|------|
-| 主控板 | **YD-RP2040** 16MB 闪存版 | ¥9–11 | 53.3×22.9 mm，Type-C。务必买**未焊接排针（散件）**版。 |
-| 显示屏 | **1.8 寸 TFT LCD**（ST7735） | ¥7–10 | 128×160，SPI，**8 针带 PCB 底板**模块（不要买裸屏）。 |
-| 电池 | **503035** 聚合物锂电池 | ¥5–8 | 约 500–600 mAh，3.7V，扁平外形正好藏在屏幕背后。 |
-| 充放电板 | **TP4056** Type-C 模块 | ¥1–2 | 充电 + 过放保护。 |
-| 翻页按键 | 轻触微动开关 × 2 | <¥1 | 上页 / 下页。 |
-| 电源开关 | **SS12d00** 拨动开关（可选） | <¥1 | 串联在 TP4056 与主控之间硬断电。 |
-| 导线 | 30AWG 硅胶软线 | — | 狭小空间飞线。 |
+<p align="center"><img src="assets/03-image-viewer.jpg" width="480" alt="ST7735 屏幕显示 BMP 示例图片的实机效果"></p>
 
-## 🔌 接线方案
+*`examples/image_viewer.py` 的图片显示示例。*
 
-完整表格见 [hardware/PINOUT.md](hardware/PINOUT.md)。核心约定：
+[打开仓库中的实机演示视频](assets/demo.mp4)
 
-**电源链路：** 电池 → TP4056 →（拨动开关）→ YD-RP2040 Vin
+## 功能
 
-| 屏幕引脚 | 主控引脚 | 功能 |
-|----------|----------|------|
-| VCC / BLK | **3V3** | 逻辑 + 背光供电（屏幕端并联后一根线引出） |
-| GND | **GND** | 接地 |
-| SCL (SCK) | **GP10** | SPI 时钟 |
-| SDA (MOSI) | **GP11** | SPI 数据 |
-| RES (RST) | **GP12** | 复位 |
-| DC (A0) | **GP13** | 数据/命令切换 |
-| CS (CE) | **GP14** | SPI 片选 |
+- **本地文本阅读**：显示 UTF-8 编码的 `book.txt`，无需联网。
+- **中文点阵字体**：通过 BDF 字体渲染；程序从 CIRCUITPY 根目录加载 `font.bdf`。
+- **实体按键翻页**：GP16 下一页、GP17 上一页，按键接地触发。
+- **免重烧录传文件**：通过 USB 将文本复制到 CIRCUITPY 盘；保存 `code.py` 后由 CircuitPython 自动重载。
+- **附带硬件示例**：屏幕颜色测试、BMP 图片显示与圆周率输出脚本见 `examples/`。
 
-按键：下页 **GP16** + GND，上页 **GP17** + GND（内部上拉，低电平触发）。
+## 隐私与联网
 
-> **注意：** YD-RP2040 板上通常只有一个 **3V3** 孔。将屏幕的 **VCC** 与 **BLK** 在屏幕端短接并联，只引一根线到 **3V3** 即可。
+当前主程序不使用 Wi-Fi、云服务或 API，也没有网络传输功能。`book.txt` 和 `font.bdf` 保存在设备的 CIRCUITPY 盘中；设备通过 USB 连接电脑时，该盘上的文件可由连接的电脑访问。
 
-## 📦 软件依赖
+## 安装与使用
 
-运行于 **CircuitPython 9.x**。`CIRCUITPY` 盘的 `lib/` 目录需要：
+### 准备依赖
 
-1. **`adafruit_st7735r.mpy`** — ST7735R 屏幕底层驱动（[仓库](https://github.com/adafruit/Adafruit_CircuitPython_ST7735R)）。
-2. **`adafruit_display_text/`** — 文本排版与渲染库，文件夹不是单文件（[仓库](https://github.com/adafruit/Adafruit_CircuitPython_Display_Text)）。
-3. **`adafruit_bitmap_font/`** — 加载中文点阵字体用（[仓库](https://github.com/adafruit/Adafruit_CircuitPython_Bitmap_Font)）。
+本项目按 **CircuitPython 9.x** 编写。先为目标 YD-RP2040 刷入对应的 CircuitPython `.uf2` 固件，然后在出现的 `CIRCUITPY` 盘中创建 `lib/`，放入与 CircuitPython 版本匹配的以下库：
 
-固件本体在 [adafruit/circuitpython](https://github.com/adafruit/circuitpython)；上面这些库也可以直接下官方合集 **Library Bundle**（[仓库](https://github.com/adafruit/Adafruit_CircuitPython_Bundle)）一次拿齐。
+- `adafruit_st7735r.mpy` — [ST7735R 驱动](https://github.com/adafruit/Adafruit_CircuitPython_ST7735R)
+- `adafruit_display_text/` — [文本显示库目录](https://github.com/adafruit/Adafruit_CircuitPython_Display_Text)
+- `adafruit_bitmap_font/` — [BDF 位图字体加载库目录](https://github.com/adafruit/Adafruit_CircuitPython_Bitmap_Font)
 
-中文渲染需要 **`font.bdf`**（支持中文的 `.bdf` 位图字体）放在盘根目录；中文字形可以用 [文泉驿点阵宋体](https://github.com/AmusementClub/WenQuanYi-Bitmap-Song-TTF) 转换。
+也可从 Adafruit 的 [CircuitPython Library Bundle 仓库](https://github.com/adafruit/Adafruit_CircuitPython_Bundle)获取对应版本的库。注意：`adafruit_bitmap_font` 虽未出现在制作指南的示例目录树中，但 `code.py` 会导入它，因此不能漏装。
 
-> **坑点 — CircuitPython 9.x：** `displayio.FourWire` 已独立为 `fourwire` 模块，必须 `import fourwire` + `fourwire.FourWire(...)`（8.x 旧版才是 `displayio.FourWire`）。
+### 放入文件并开机
 
-## 📁 项目结构
+将下列文件放在 `CIRCUITPY/` 根目录：
 
-```
-rp2040-txt-reader/
-├── README.md                  # 本文件
-├── code.py                    # 主程序：文本显示与翻页（CircuitPython 9.x）
-├── LICENSE                    # MIT License
-├── assets/                    # 实机演示图与视频
-│   ├── 01-pi-demo-wiring.jpg
-│   ├── 02-repl-startup.jpg
-│   ├── 03-image-viewer.jpg
-│   └── demo.mp4               # 运行视频完整版
-├── docs/
-│   └── BUILD_GUIDE.zh-CN.md   # 完整中文制作指南（选型→烧录→组装→排查）
-├── examples/
-│   ├── color_test.py          # 纯红屏硬件测试
-│   ├── image_viewer.py        # 显示 /image.bmp（24 位 128x160）
-│   └── pi_2000.py             # Spigot 算法滚动输出 2000 位圆周率
-└── hardware/
-    └── PINOUT.md              # 完整引脚接线表与磁盘目录结构
+```text
+CIRCUITPY/
+├── code.py       # 本仓库主程序
+├── book.txt      # 自行准备的 UTF-8 文本
+├── font.bdf      # 支持所需中文字形的 BDF 字体
+└── lib/
+    ├── adafruit_st7735r.mpy
+    ├── adafruit_display_text/
+    └── adafruit_bitmap_font/
 ```
 
-## 📖 项目历程
+保存或复制 `code.py` 后，CircuitPython 会自动重载程序。接通电源后，程序读取文本并显示首屏；按 GP16 翻到下一页，按 GP17 返回上一页。[文泉驿点阵宋体项目](https://github.com/AmusementClub/WenQuanYi-Bitmap-Song-TTF)提供的是 TTF/PCF 字体，不是可直接复制到设备上的 `font.bdf`；需要先转换为兼容的 BDF，并确认包含所需中文字形。
 
-从选型到装配的整个过程记录如下。
+### 本项目接线要点
 
-1. **方案 A — ESP32 + TFT/OLED。** 经典路线：Arduino + `TFT_eSPI` 开发，通过 `ESP32 Sketch Data Upload` 插件或局域网网页传文件。性能强，但传文件依赖编译环境和 Wi-Fi。
-2. **方案 B — ESP32-C3 SuperMini（约 ¥25）。** 硬币大小，自带 Wi-Fi 热点，手机连热点经网页上传 TXT。便宜无线，但仍有 Wi-Fi 和 Arduino 工具链依赖。
-3. **方案 C — ESP32 16MB + I2C OLED。** 为满足「16MB + 黑白屏」需求，用 1.3 寸 OLED + `U8g2` 中文字库。对比度高，但屏幕太小、固件构建繁重。
-4. **方案 D — RP2040 U 盘式（最终选定）。** 彻底抛弃 Wi-Fi。YD-RP2040 原生 USB MSC，刷入 CircuitPython 后直接变 U 盘：改代码、放 TXT 全部复制粘贴，免重新烧录。
-5. **屏幕选择。** 1.8 寸 ST7735 TFT（128×160）单字成本最优。代码中文字设白（`0xFFFFFF`）、背景设黑（`0x000000`），当高分辨率单色屏用。
-6. **尺寸与供电。** 53.3×22.9 mm 主控正好藏在约 56×34 mm 屏幕背后；**503035** 锂电池 + **TP4056** 充放电板供电。
-7. **选型纠错。** 裸屏 FPC 排线（0.5mm 间距）手工无法焊接 → 换 **8 针带 PCB 底板**模块；要求发**未焊接排针**的 YD-RP2040，保证三明治结构足够薄。
-8. **组装工艺。** 屏幕背面元件凸起 → **EVA 海绵胶贴出边缘「围墙」** + 硬塑料片防刺穿层；电烙铁 + 镊子拆排针；单 **3V3** 孔 → 屏幕端 VCC/BLK 并联。
-9. **调试排障。** 背光亮但无图像 → `AttributeError: module has no attribute 'FourWire'`，改 `import fourwire` 解决（CP 9.x 变更）；缺 `adafruit_display_text` → macOS 终端 `cp -r` 解决。
+- 屏幕：VCC、BLK 接 3V3，GND 接 GND；SCL/SCK→GP10，SDA/MOSI→GP11，RES→GP12，DC→GP13，CS→GP14。
+- 按键：下一页 GP16 与 GND，上一页 GP17 与 GND。
+- 本项目的锂电池红线接 TP4056 `B+`、黑线接 `B−`；`OUT+` 经可选电源开关接 YD-RP2040 的 `Vin`，`OUT−` 接 `GND`。接线前确认正负极，避免短路并为裸露焊点做好绝缘。给电池充电时将 USB-C 接到 TP4056 充电板，不要把主控板 USB 口当作电池充电口。请按具体板子的引脚标识操作，不要把此接法套用到所有 RP2040 板。
 
-## 📄 License
+详细接线、装配和安全检查见 [hardware/PINOUT.md](hardware/PINOUT.md) 与[制作指南](docs/BUILD_GUIDE.zh-CN.md)。
 
-采用 [MIT License](LICENSE)。Copyright (c) 2026 Chen Xinyu.
+## 开发与示例
+
+这是运行在 CircuitPython 设备上的脚本项目，不需要桌面端构建步骤。修改根目录 `code.py` 后复制到 CIRCUITPY 盘即可在设备上运行。
+
+- `code.py`：文本显示与按键翻页主程序。
+- `examples/color_test.py`：屏幕纯色测试。
+- `examples/image_viewer.py`：从设备根目录读取 `image.bmp` 的图片示例。
+- `examples/pi_2000.py`：圆周率输出演示。
+
+## 已知限制
+
+- 当前接线和程序以 **YD-RP2040 + ST7735R** 为目标；其他主控板或 ST7789 屏幕可能需要调整引脚、驱动或初始化方式。
+- `book.txt` 与 `font.bdf` 需要自行准备，仓库不包含这两个设备端文件。缺少 `font.bdf` 时程序会报错并停止运行。
+- 主程序使用固定的每屏读取字符数（`CHARS_PER_SCREEN = 110`），并提供按键前后翻页；没有搜索、书签或目录功能。
+- 图片示例要求 128×160 的 24 位 BMP 文件；它不是主文本阅读器的必需依赖。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。
